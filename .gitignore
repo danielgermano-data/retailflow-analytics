@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+logs/
+*.log
+data/processed/*
+!data/processed/.gitkeep
+airflow/logs/
+dbt/target/
+dbt/dbt_packages/
