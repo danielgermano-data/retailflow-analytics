@@ -25,6 +25,59 @@ O BankGuard mostra um fluxo bancario com PostgreSQL, FastAPI, ETL, Data Warehous
 
 O RetailFlow Analytics complementa esse portfolio mostrando uma arquitetura mais proxima de pipelines modernos de dados, com camadas de processamento, orquestracao e transformacoes analiticas.
 
+## Escopo Profissional
+
+Este projeto sera construido como uma arquitetura completa de Engenharia de Dados local, inspirada em ambientes reais.
+
+A ideia nao e usar ferramentas sem criterio. Cada tecnologia entra para representar uma responsabilidade comum em times de dados:
+
+- **Docker Compose**: cria um ambiente reproduzivel.
+- **PostgreSQL**: armazena dados relacionais e tabelas analiticas.
+- **MinIO**: simula um Data Lake compativel com S3.
+- **Python**: realiza ingestao, validacao e automacao.
+- **Airflow**: orquestra o pipeline de ponta a ponta.
+- **dbt**: organiza transformacoes SQL, testes e documentacao dos modelos.
+- **Great Expectations**: valida qualidade de dados com regras explicitas.
+- **DuckDB ou PySpark**: processa arquivos analiticos e simula processamento em escala.
+- **Metabase ou Power BI**: consome a camada gold para visualizacao.
+- **GitHub Actions**: executa validacoes automaticas no repositorio.
+
+## Entregas Planejadas
+
+O projeto sera dividido em entregas para manter uma evolucao clara:
+
+### Versao 1: Pipeline Funcional
+
+1. Gerar dados simulados de varejo.
+2. Carregar dados brutos na camada `bronze`.
+3. Validar e padronizar dados na camada `silver`.
+4. Criar tabelas analiticas na camada `gold`.
+5. Criar consultas SQL de negocio.
+
+### Versao 2: Orquestracao e Transformacoes
+
+1. Criar DAG no Airflow.
+2. Separar tarefas de ingestao, validacao e transformacao.
+3. Criar modelos dbt staging, intermediate e marts.
+4. Adicionar testes dbt.
+5. Gerar documentacao dbt.
+
+### Versao 3: Data Lake e Qualidade
+
+1. Adicionar MinIO como Data Lake local.
+2. Armazenar arquivos brutos em formato CSV/JSON.
+3. Gerar arquivos tratados em Parquet.
+4. Adicionar validacoes com Great Expectations.
+5. Registrar falhas de qualidade em tabelas de auditoria.
+
+### Versao 4: Analytics e Entrega Profissional
+
+1. Criar dashboards no Metabase ou Power BI.
+2. Adicionar GitHub Actions.
+3. Adicionar testes automatizados.
+4. Finalizar README profissional.
+5. Criar guia de entrevista e explicacao tecnica.
+
 ## Escopo do MVP
 
 O MVP sera construido em etapas:
@@ -99,15 +152,26 @@ retailflow-analytics/
 - Apache Airflow
 - dbt
 - Pandas
+- MinIO
+- Great Expectations
+- DuckDB ou PySpark
+- Metabase ou Power BI
 - Pytest
 - Ruff
 - GitHub Actions
 
+## Documentacao
+
+- [Arquitetura](docs/01-arquitetura.md)
+- [Roadmap](docs/02-roadmap.md)
+- [Modelagem inicial](docs/03-modelagem-inicial.md)
+- [Stack e decisoes tecnicas](docs/04-stack-e-decisoes.md)
+
 ## Como Explicar Em Entrevista
 
-O RetailFlow Analytics e um projeto de Engenharia de Dados que simula um fluxo de dados de varejo. A ideia e receber dados brutos de pedidos, clientes, produtos, pagamentos e entregas, carregar esses dados em uma camada bronze, aplicar regras de qualidade e padronizacao na camada silver, e gerar tabelas analiticas na camada gold para responder perguntas de negocio.
+O RetailFlow Analytics e um projeto de Engenharia de Dados que simula um fluxo de dados de varejo. A ideia e receber dados brutos de pedidos, clientes, produtos, pagamentos e entregas, armazenar os arquivos em um Data Lake local, carregar os dados em uma camada bronze, aplicar regras de qualidade e padronizacao na camada silver, e gerar tabelas analiticas na camada gold para responder perguntas de negocio.
 
-O projeto demonstra conceitos importantes como ingestao de dados, ETL/ELT, modelagem dimensional, qualidade de dados, SQL analitico, orquestracao com Airflow, transformacoes com dbt e organizacao profissional de repositorio.
+O projeto demonstra conceitos importantes como ingestao de dados, ETL/ELT, modelagem dimensional, qualidade de dados, SQL analitico, Data Lake, orquestracao com Airflow, transformacoes com dbt, validacao com Great Expectations, processamento analitico com DuckDB ou PySpark e organizacao profissional de repositorio.
 
 ## Status
 
