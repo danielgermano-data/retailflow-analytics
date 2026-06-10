@@ -1,120 +1,109 @@
 # RetailFlow Analytics
 
-Pipeline de Engenharia de Dados para analise de vendas, pedidos e entregas em um cenario de varejo/e-commerce.
+Pipeline de Engenharia de Dados para varejo/e-commerce com Python, PostgreSQL, Docker, camadas Bronze/Silver/Gold, qualidade de dados, SQL analitico, dbt, Airflow e CI.
 
-## Objetivo
+## Visao Geral
 
-O RetailFlow Analytics simula uma empresa de varejo que precisa organizar dados de clientes, produtos, pedidos, pagamentos e entregas para gerar indicadores confiaveis para o negocio.
+O **RetailFlow Analytics** simula uma empresa de varejo que precisa transformar dados operacionais de clientes, produtos, pedidos, pagamentos e entregas em informacoes confiaveis para analise de negocio.
 
-O projeto foi criado para demonstrar, de forma pratica e incremental, competencias importantes para vagas de Engenharia de Dados Junior:
+O projeto foi desenvolvido como portfolio profissional de Engenharia de Dados, com foco em demonstrar:
 
-- Python para ingestao e validacao de dados.
-- SQL para transformacao e consultas analiticas.
-- PostgreSQL como banco relacional e Data Warehouse.
-- Docker Compose para ambiente local reproduzivel.
-- Camadas de dados `bronze`, `silver` e `gold`.
-- Airflow para orquestracao de pipelines.
-- dbt para transformacoes SQL e documentacao de modelos.
-- Testes e validacoes de qualidade de dados.
-- GitHub Actions para CI.
-- Documentacao tecnica clara.
+- Ingestao de dados com Python.
+- Organizacao em camadas `bronze`, `silver` e `gold`.
+- Persistencia em PostgreSQL.
+- Validacoes de qualidade de dados.
+- Modelagem dimensional para analytics.
+- Consultas SQL para perguntas de negocio.
+- Orquestracao planejada com Airflow.
+- Transformacoes analiticas planejadas com dbt.
+- Ambiente local com Docker Compose.
+- Testes automatizados, lint e GitHub Actions.
+- Documentacao tecnica clara para GitHub e entrevistas.
 
-## Por Que Este Projeto Existe
+## Problema Simulado
 
-O BankGuard mostra um fluxo bancario com PostgreSQL, FastAPI, ETL, Data Warehouse e qualidade de dados.
+Uma empresa de varejo recebe dados de diferentes fontes:
 
-O RetailFlow Analytics complementa esse portfolio mostrando uma arquitetura mais proxima de pipelines modernos de dados, com camadas de processamento, orquestracao e transformacoes analiticas.
+- Clientes
+- Produtos
+- Pedidos
+- Itens dos pedidos
+- Pagamentos
+- Entregas
 
-## Escopo Profissional
+Esses dados precisam ser carregados, validados, tratados e organizados para responder perguntas como:
 
-Este projeto sera construido como uma arquitetura completa de Engenharia de Dados local, inspirada em ambientes reais.
-
-A ideia nao e usar ferramentas sem criterio. Cada tecnologia entra para representar uma responsabilidade comum em times de dados:
-
-- **Docker Compose**: cria um ambiente reproduzivel.
-- **PostgreSQL**: armazena dados relacionais e tabelas analiticas.
-- **MinIO**: simula um Data Lake compativel com S3.
-- **Python**: realiza ingestao, validacao e automacao.
-- **Airflow**: orquestra o pipeline de ponta a ponta.
-- **dbt**: organiza transformacoes SQL, testes e documentacao dos modelos.
-- **Great Expectations**: valida qualidade de dados com regras explicitas.
-- **DuckDB ou PySpark**: processa arquivos analiticos e simula processamento em escala.
-- **Metabase ou Power BI**: consome a camada gold para visualizacao.
-- **GitHub Actions**: executa validacoes automaticas no repositorio.
-
-## Entregas Planejadas
-
-O projeto sera dividido em entregas para manter uma evolucao clara:
-
-### Versao 1: Pipeline Funcional
-
-1. Gerar dados simulados de varejo.
-2. Carregar dados brutos na camada `bronze`.
-3. Validar e padronizar dados na camada `silver`.
-4. Criar tabelas analiticas na camada `gold`.
-5. Criar consultas SQL de negocio.
-
-### Versao 2: Orquestracao e Transformacoes
-
-1. Criar DAG no Airflow.
-2. Separar tarefas de ingestao, validacao e transformacao.
-3. Criar modelos dbt staging, intermediate e marts.
-4. Adicionar testes dbt.
-5. Gerar documentacao dbt.
-
-### Versao 3: Data Lake e Qualidade
-
-1. Adicionar MinIO como Data Lake local.
-2. Armazenar arquivos brutos em formato CSV/JSON.
-3. Gerar arquivos tratados em Parquet.
-4. Adicionar validacoes com Great Expectations.
-5. Registrar falhas de qualidade em tabelas de auditoria.
-
-### Versao 4: Analytics e Entrega Profissional
-
-1. Criar dashboards no Metabase ou Power BI.
-2. Adicionar GitHub Actions.
-3. Adicionar testes automatizados.
-4. Finalizar README profissional.
-5. Criar guia de entrevista e explicacao tecnica.
-
-## Escopo do MVP
-
-O MVP sera construido em etapas:
-
-1. Gerar dados simulados de varejo.
-2. Carregar dados brutos na camada `bronze`.
-3. Validar e padronizar dados na camada `silver`.
-4. Criar tabelas analiticas na camada `gold`.
-5. Orquestrar o pipeline com Airflow.
-6. Modelar transformacoes com dbt.
-7. Criar consultas de negocio.
-8. Adicionar testes, lint e CI.
-9. Documentar a arquitetura e as decisoes tecnicas.
-
-## Perguntas de Negocio
-
-O projeto deve responder perguntas como:
-
-- Qual foi a receita total por mes?
-- Qual foi o ticket medio dos pedidos?
+- Qual foi a receita mensal?
 - Quais produtos venderam mais?
-- Qual regiao gerou mais receita?
-- Qual foi a taxa de cancelamento?
-- Quais pedidos tiveram atraso na entrega?
-- Quais clientes fizeram mais compras?
+- Quais clientes geraram mais receita?
+- Quantos pedidos foram cancelados?
+- Quais entregas tiveram atraso?
+- Quais registros apresentaram problemas de qualidade?
 
-## Arquitetura Simplificada
+## Arquitetura
 
 ```text
-Arquivos CSV/JSON
--> Python ingestion
--> PostgreSQL bronze
--> dbt staging/silver
--> dbt marts/gold
--> Consultas SQL e dashboards
--> Airflow orquestrando o fluxo
+Arquivos CSV
+    |
+    v
+Python ingestion
+    |
+    v
+PostgreSQL - bronze
+    |
+    v
+Validacoes de qualidade
+    |
+    v
+PostgreSQL - silver
+    |
+    v
+Modelagem dimensional
+    |
+    v
+PostgreSQL - gold
+    |
+    v
+Consultas SQL / BI / Analytics
 ```
+
+## Camadas de Dados
+
+### Bronze
+
+Camada de dados brutos. Recebe os arquivos CSV como chegaram da fonte, preservando a estrutura original para rastreabilidade.
+
+### Silver
+
+Camada de dados tratados. Remove registros invalidos, padroniza tipos, aplica regras de consistencia e prepara os dados para consumo analitico.
+
+### Gold
+
+Camada analitica. Contem tabelas dimensionais e fatos para responder perguntas de negocio.
+
+Tabelas principais:
+
+- `gold.dim_customer`
+- `gold.dim_product`
+- `gold.dim_time`
+- `gold.fact_orders`
+
+## Stack Tecnica
+
+| Categoria | Tecnologia |
+| --- | --- |
+| Linguagem | Python |
+| Banco de dados | PostgreSQL |
+| Transformacao e analytics | SQL, Pandas |
+| Ambiente local | Docker Compose |
+| Data Lake local | MinIO |
+| Orquestracao | Airflow |
+| Transformacoes analiticas | dbt |
+| Qualidade de dados | Regras em Python, auditoria em banco |
+| Testes | Pytest |
+| Lint | Ruff |
+| CI | GitHub Actions |
+| Versionamento | Git e GitHub |
 
 ## Estrutura do Projeto
 
@@ -130,7 +119,6 @@ retailflow-analytics/
 |       |-- staging/
 |       `-- marts/
 |-- docs/
-|   `-- diagrams/
 |-- sql/
 |   |-- bronze/
 |   |-- silver/
@@ -140,53 +128,29 @@ retailflow-analytics/
 |       |-- ingestion/
 |       |-- quality/
 |       `-- utils/
-`-- tests/
+|-- tests/
+|-- docker-compose.yml
+|-- pyproject.toml
+`-- README.md
 ```
-
-## Stack Planejada
-
-- Python
-- SQL
-- PostgreSQL
-- Docker Compose
-- Apache Airflow
-- dbt
-- Pandas
-- MinIO
-- Great Expectations
-- DuckDB ou PySpark
-- Metabase ou Power BI
-- Pytest
-- Ruff
-- GitHub Actions
-
-## Documentacao
-
-- [Arquitetura](docs/01-arquitetura.md)
-- [Roadmap](docs/02-roadmap.md)
-- [Modelagem inicial](docs/03-modelagem-inicial.md)
-- [Stack e decisoes tecnicas](docs/04-stack-e-decisoes.md)
-- [Guia de execucao local](docs/05-guia-execucao-local.md)
 
 ## Como Executar Localmente
 
-### 1. Abrir o Docker Desktop
+### 1. Subir os servicos
 
-Antes de subir o banco, abra o Docker Desktop e espere ele ficar em execucao.
-
-### 2. Subir PostgreSQL e MinIO
+Abra o Docker Desktop e rode:
 
 ```bash
 docker compose up -d
 ```
 
-Servicos disponiveis:
+Servicos:
 
 - PostgreSQL: `localhost:5434`
 - MinIO API: `http://localhost:9000`
 - MinIO Console: `http://localhost:9001`
 
-### 3. Criar ambiente Python
+### 2. Criar ambiente Python
 
 ```bash
 python -m venv .venv
@@ -194,7 +158,7 @@ python -m venv .venv
 pip install -e ".[dev]"
 ```
 
-### 4. Executar o pipeline
+### 3. Executar o pipeline
 
 ```bash
 python -m retailflow.run_pipeline
@@ -205,55 +169,118 @@ Esse comando:
 - Gera dados simulados em `data/raw`.
 - Cria schemas `bronze`, `silver`, `gold` e `audit`.
 - Carrega dados brutos na camada `bronze`.
-- Valida qualidade dos dados.
-- Registra problemas em `audit.data_quality_issues`.
+- Executa validacoes de qualidade.
+- Registra falhas em `audit.data_quality_issues`.
 - Cria tabelas tratadas na camada `silver`.
-- Cria dimensoes e fato na camada `gold`.
+- Cria tabelas dimensionais e fato na camada `gold`.
+- Cria indices para consultas analiticas.
 
-### 5. Rodar testes
+### 4. Rodar testes
 
 ```bash
 pytest -q
 ```
 
-### 6. Rodar lint
+### 5. Rodar lint
 
 ```bash
 ruff check .
 ```
 
+## Resultado Esperado
+
+Ao executar o pipeline com sucesso:
+
+```text
+RetailFlow pipeline finished successfully.
+Bronze tables loaded: 6
+Data quality issues found: 4
+Gold tables loaded: 4
+```
+
 ## Consultas Analiticas
 
-As consultas principais ficam em `sql/gold`:
+As consultas ficam em `sql/gold`:
 
 - `01_receita_mensal.sql`
 - `02_produtos_mais_vendidos.sql`
 - `03_clientes_recorrentes.sql`
 - `04_qualidade_dados.sql`
 
+Exemplos de analises:
+
+- Receita total por mes.
+- Produtos com maior receita.
+- Clientes mais recorrentes.
+- Ranking de clientes por faturamento.
+- Ocorrencias de problemas de qualidade por regra.
+
+## Qualidade de Dados
+
+O projeto implementa validacoes para:
+
+- Colunas obrigatorias.
+- Valores nulos.
+- Status invalidos de pedido.
+- Status invalidos de pagamento.
+- Valores negativos.
+- Pedidos associados a clientes inexistentes.
+
+As falhas encontradas sao registradas na tabela:
+
+```text
+audit.data_quality_issues
+```
+
 ## Status de Validacao
 
-- Testes automatizados: OK.
-- Lint com Ruff: OK.
-- Instalação local do pacote: OK.
-- Execucao completa com PostgreSQL: pendente de Docker Desktop em execucao no ambiente local.
+Status local informado apos execucao:
+
+- Docker Compose executado com sucesso.
+- Pipeline Python executado com sucesso.
+- PostgreSQL conectado.
+- Camadas `bronze`, `silver`, `gold` e `audit` criadas.
+- Dados simulados carregados.
+- Regras de qualidade executadas.
+- Tabelas analiticas criadas.
+- Testes automatizados executados com sucesso.
+- Lint com Ruff executado com sucesso.
+
+Validacoes automatizadas:
+
+```text
+pytest -q
+4 passed
+
+ruff check .
+All checks passed!
+```
+
+## Documentacao
+
+- [Arquitetura](docs/01-arquitetura.md)
+- [Roadmap](docs/02-roadmap.md)
+- [Modelagem inicial](docs/03-modelagem-inicial.md)
+- [Stack e decisoes tecnicas](docs/04-stack-e-decisoes.md)
+- [Guia de execucao local](docs/05-guia-execucao-local.md)
+- [Apresentacao do projeto](docs/06-apresentacao-projeto.md)
 
 ## Como Explicar Em Entrevista
 
-O RetailFlow Analytics e um projeto de Engenharia de Dados que simula um fluxo de dados de varejo. A ideia e receber dados brutos de pedidos, clientes, produtos, pagamentos e entregas, armazenar os arquivos em um Data Lake local, carregar os dados em uma camada bronze, aplicar regras de qualidade e padronizacao na camada silver, e gerar tabelas analiticas na camada gold para responder perguntas de negocio.
+O RetailFlow Analytics e um projeto de Engenharia de Dados que simula um pipeline de varejo. Eu criei dados de clientes, produtos, pedidos, pagamentos e entregas, carreguei esses dados em PostgreSQL, organizei o fluxo em camadas bronze, silver e gold, implementei regras de qualidade e gerei tabelas analiticas para responder perguntas de negocio.
 
-O projeto demonstra conceitos importantes como ingestao de dados, ETL/ELT, modelagem dimensional, qualidade de dados, SQL analitico, Data Lake, orquestracao com Airflow, transformacoes com dbt, validacao com Great Expectations, processamento analitico com DuckDB ou PySpark e organizacao profissional de repositorio.
+O objetivo foi demonstrar um fluxo proximo de um ambiente real: ingestao, validacao, tratamento, modelagem dimensional, consultas SQL, testes, documentacao e versionamento. Tambem deixei a estrutura preparada para evoluir com Airflow, dbt, MinIO e ferramentas de BI.
 
-## Status
+## Roadmap
 
-Projeto em construcao.
-
-Primeira etapa concluida:
-
-- Estrutura inicial criada.
-- Escopo do MVP definido.
-- Documentacao inicial adicionada.
+- Adicionar execucao completa da DAG no Airflow.
+- Evoluir modelos dbt com testes e documentacao.
+- Salvar arquivos tratados em formato Parquet.
+- Integrar MinIO como Data Lake local.
+- Adicionar Great Expectations.
+- Criar dashboard no Metabase ou Power BI.
+- Publicar o projeto no GitHub com CI ativo.
 
 ## Licenca
 
-Este projeto sera distribuido sob a licenca MIT.
+Este projeto esta licenciado sob a MIT License. Veja o arquivo [LICENSE](LICENSE).
