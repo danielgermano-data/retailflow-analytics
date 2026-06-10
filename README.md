@@ -166,6 +166,77 @@ retailflow-analytics/
 - [Roadmap](docs/02-roadmap.md)
 - [Modelagem inicial](docs/03-modelagem-inicial.md)
 - [Stack e decisoes tecnicas](docs/04-stack-e-decisoes.md)
+- [Guia de execucao local](docs/05-guia-execucao-local.md)
+
+## Como Executar Localmente
+
+### 1. Abrir o Docker Desktop
+
+Antes de subir o banco, abra o Docker Desktop e espere ele ficar em execucao.
+
+### 2. Subir PostgreSQL e MinIO
+
+```bash
+docker compose up -d
+```
+
+Servicos disponiveis:
+
+- PostgreSQL: `localhost:5434`
+- MinIO API: `http://localhost:9000`
+- MinIO Console: `http://localhost:9001`
+
+### 3. Criar ambiente Python
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[dev]"
+```
+
+### 4. Executar o pipeline
+
+```bash
+python -m retailflow.run_pipeline
+```
+
+Esse comando:
+
+- Gera dados simulados em `data/raw`.
+- Cria schemas `bronze`, `silver`, `gold` e `audit`.
+- Carrega dados brutos na camada `bronze`.
+- Valida qualidade dos dados.
+- Registra problemas em `audit.data_quality_issues`.
+- Cria tabelas tratadas na camada `silver`.
+- Cria dimensoes e fato na camada `gold`.
+
+### 5. Rodar testes
+
+```bash
+pytest -q
+```
+
+### 6. Rodar lint
+
+```bash
+ruff check .
+```
+
+## Consultas Analiticas
+
+As consultas principais ficam em `sql/gold`:
+
+- `01_receita_mensal.sql`
+- `02_produtos_mais_vendidos.sql`
+- `03_clientes_recorrentes.sql`
+- `04_qualidade_dados.sql`
+
+## Status de Validacao
+
+- Testes automatizados: OK.
+- Lint com Ruff: OK.
+- Instalação local do pacote: OK.
+- Execucao completa com PostgreSQL: pendente de Docker Desktop em execucao no ambiente local.
 
 ## Como Explicar Em Entrevista
 

@@ -1,0 +1,6 @@
+customer_id,customer_name,email,state,region,created_at
+1,Ana Souza,ana.souza@email.com,SP,Sudeste,2026-01-05
+2,Bruno Lima,bruno.lima@email.com,RJ,Sudeste,2026-01-08
+3,Carla Mendes,carla.mendes@email.com,MG,Sudeste,2026-01-11
+4,Diego Alves,diego.alves@email.com,PR,Sul,2026-01-15
+5,Fernanda Rocha,fernanda.rocha@email.com,BA,Nordeste,2026-01-20

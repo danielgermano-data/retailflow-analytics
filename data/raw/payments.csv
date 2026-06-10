@@ -1,0 +1,17 @@
+order_id,payment_method,payment_status,payment_amount
+1001,boleto,approved,120.0
+1002,credit_card,approved,5200.0
+1003,boleto,refunded,360.0
+1004,credit_card,approved,760.0
+1005,credit_card,approved,240.0
+1006,boleto,approved,760.0
+1007,boleto,refused,760.0
+1008,pix,approved,15600.0
+1009,credit_card,approved,2940.0
+1010,credit_card,refused,15600.0
+1011,boleto,refused,4950.0
+1012,credit_card,approved,3300.0
+1013,credit_card,approved,2940.0
+1014,boleto,refunded,760.0
+1015,pix,refused,120.0
+1016,pix,approved,-50.0
