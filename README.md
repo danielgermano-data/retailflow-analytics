@@ -265,12 +265,6 @@ All checks passed!
 - [Guia de execucao local](docs/05-guia-execucao-local.md)
 - [Apresentacao do projeto](docs/06-apresentacao-projeto.md)
 
-## Como Explicar Em Entrevista
-
-O RetailFlow Analytics e um projeto de Engenharia de Dados que simula um pipeline de varejo. Eu criei dados de clientes, produtos, pedidos, pagamentos e entregas, carreguei esses dados em PostgreSQL, organizei o fluxo em camadas bronze, silver e gold, implementei regras de qualidade e gerei tabelas analiticas para responder perguntas de negocio.
-
-O objetivo foi demonstrar um fluxo proximo de um ambiente real: ingestao, validacao, tratamento, modelagem dimensional, consultas SQL, testes, documentacao e versionamento. Tambem deixei a estrutura preparada para evoluir com Airflow, dbt, MinIO e ferramentas de BI.
-
 ## Roadmap
 
 - Adicionar execucao completa da DAG no Airflow.
