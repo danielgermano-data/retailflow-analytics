@@ -1,12 +1,11 @@
 from __future__ import annotations
 
-from datetime import date, timedelta
 import random
+from datetime import date, timedelta
 
 import pandas as pd
 
 from retailflow.config import DATA_RAW_DIR
-
 
 RANDOM_SEED = 42
 
