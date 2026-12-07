@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import pandas as pd
 
-
 VALID_ORDER_STATUS = {"created", "paid", "shipped", "delivered", "cancelled"}
 VALID_PAYMENT_STATUS = {"approved", "refused", "refunded"}
 

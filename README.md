@@ -278,3 +278,14 @@ All checks passed!
 ## Licenca
 
 Este projeto esta licenciado sob a MIT License. Veja o arquivo [LICENSE](LICENSE).
+
+
+### Grao das tabelas e quarentena
+
+`gold.fact_orders` possui uma linha por pedido; `gold.fact_order_items` possui uma linha
+por item, com `line_amount = quantity * unit_price`. Receita mensal e por cliente usam
+os totais de pedido; receita por produto usa valores de item. Descontos e frete do
+pedido nao sao alocados aos produtos. Pagamentos invalidos ficam na auditoria e sao
+removidos de Silver; o pedido continua presente, com pagamento ausente.
+Pagamentos ou entregas repetidos por pedido interrompem o pipeline explicitamente:
+o modelo atual admite no maximo um pagamento e uma entrega por pedido.

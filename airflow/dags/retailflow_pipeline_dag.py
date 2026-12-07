@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from airflow import DAG
 from airflow.operators.bash import BashOperator
 
+from airflow import DAG
 
 with DAG(
     dag_id="retailflow_pipeline",

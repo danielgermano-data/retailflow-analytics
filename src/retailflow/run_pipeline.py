@@ -74,19 +74,25 @@ def build_silver(data: dict[str, pd.DataFrame], issues: pd.DataFrame) -> dict[st
     rejected_indices = [int(row_number) - 2 for row_number in order_issue_rows.tolist()]
     rejected_orders = set(data["orders"].loc[rejected_indices, "order_id"].tolist())
 
-    customers = data["customers"].copy()
+    def clean(name):
+        bad_rows = issues.loc[issues["dataset_name"] == name, "row_number"]
+        return data[name].drop(index=[int(n) - 2 for n in bad_rows], errors="ignore").copy()
+
+    customers = clean("customers")
     customers["created_at"] = pd.to_datetime(customers["created_at"]).dt.date
 
     products = data["products"].copy()
     products["unit_price"] = products["unit_price"].astype(float)
 
     orders = data["orders"][~data["orders"]["order_id"].isin(rejected_orders)].copy()
+    orders = orders[orders["customer_id"].isin(customers["customer_id"])]
     orders = orders[orders["status"].isin(VALID_ORDER_STATUS)]
     orders = orders[orders["total_amount"] >= 0]
     orders["order_date"] = pd.to_datetime(orders["order_date"]).dt.date
 
     order_items = data["order_items"][data["order_items"]["order_id"].isin(orders["order_id"])].copy()
-    payments = data["payments"][data["payments"]["order_id"].isin(orders["order_id"])].copy()
+    payments = clean("payments")
+    payments = payments[payments["order_id"].isin(orders["order_id"])].copy()
     deliveries = data["deliveries"][data["deliveries"]["order_id"].isin(orders["order_id"])].copy()
 
     return {
@@ -126,9 +132,8 @@ def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     )
 
     fact_orders = (
-        orders.merge(silver["order_items"], on="order_id", how="left")
-        .merge(silver["payments"], on="order_id", how="left")
-        .merge(silver["deliveries"], on="order_id", how="left")
+        orders.merge(silver["payments"], on="order_id", how="left", validate="one_to_one")
+        .merge(silver["deliveries"], on="order_id", how="left", validate="one_to_one")
     )
     fact_orders["date_key"] = pd.to_datetime(fact_orders["order_date"]).dt.strftime("%Y%m%d").astype(int)
     fact_orders["is_cancelled"] = fact_orders["status"].eq("cancelled")
@@ -142,9 +147,6 @@ def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
             "order_id",
             "date_key",
             "customer_id",
-            "product_id",
-            "quantity",
-            "unit_price",
             "total_amount",
             "payment_method",
             "payment_status",
@@ -154,7 +156,15 @@ def build_gold(silver: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         ]
     ].rename(columns={"customer_id": "customer_key", "product_id": "product_key"})
 
+    # Orders and items have different grains. Never repeat an order total per item.
+    fact_items = silver["order_items"].merge(
+        orders[["order_id", "status"]], on="order_id", validate="many_to_one"
+    ).rename(columns={"product_id": "product_key"})
+    fact_items["line_amount"] = fact_items["quantity"] * fact_items["unit_price"]
+    fact_items["is_cancelled"] = fact_items["status"].eq("cancelled")
+
     return {
+        "fact_order_items": fact_items,
         "dim_customer": dim_customer,
         "dim_product": dim_product,
         "dim_time": dim_time,
