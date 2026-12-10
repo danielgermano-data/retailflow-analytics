@@ -1,15 +1,15 @@
 """Carga de vendas entregues da Olist e reconciliação das tabelas Gold no PostgreSQL."""
 
-from contextlib import contextmanager, redirect_stdout
-from decimal import Decimal
 import hashlib
 import json
 import os
-from pathlib import Path
 import sys
+import uuid
+from contextlib import contextmanager, redirect_stdout
+from decimal import Decimal
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
-import uuid
 from zipfile import ZipFile
 
 import pandas as pd
@@ -34,9 +34,7 @@ def banco_temporario():
         try:
             yield psycopg.conninfo.make_conninfo(admin, dbname=nome)
         finally:
-            conn.execute(
-                sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(nome))
-            )
+            conn.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(nome)))
 
 
 def executar(arquivo):
@@ -73,9 +71,7 @@ def executar(arquivo):
             payment_method=("payment_type", lambda s: "+".join(sorted(set(s)))),
         )
     )
-    p["payment_status"] = (
-        "approved"  # Convenção da avaliação para pedidos entregues e aprovados.
-    )
+    p["payment_status"] = "approved"  # Convenção da avaliação para pedidos entregues e aprovados.
     assert o.order_approved_at.notna().all()
     c = cad[cad.customer_id.isin(o.customer_id)].copy()
     # Colunas exigidas pelo esquema. A fonte anonimiza o cliente e omite nome e e-mail.
@@ -88,15 +84,11 @@ def executar(arquivo):
     pr["product_name"] = pr.product_id
     pr["category"] = pr.product_category_name
     pr["unit_price"] = pr.product_id.map(
-        itens.sort_values(["order_id", "order_item_id"])
-        .groupby("product_id")
-        .price.first()
+        itens.sort_values(["order_id", "order_item_id"]).groupby("product_id").price.first()
     )
     vendas = (
         o[["order_id", "customer_id", "order_purchase_timestamp", "order_status"]]
-        .rename(
-            columns={"order_purchase_timestamp": "order_date", "order_status": "status"}
-        )
+        .rename(columns={"order_purchase_timestamp": "order_date", "order_status": "status"})
         .merge(
             p.payment_amount.rename("total_amount"),
             on="order_id",
@@ -116,16 +108,14 @@ def executar(arquivo):
         .rename(columns={"price": "unit_price"})
         .assign(quantity=1)
     )
-    tabelas = dict(
-        customers=c[
-            ["customer_id", "customer_name", "email", "state", "region", "created_at"]
-        ],
-        products=pr[["product_id", "product_name", "category", "unit_price"]],
-        orders=vendas,
-        order_items=linhas,
-        payments=p.reset_index(),
-        deliveries=entrega,
-    )
+    tabelas = {
+        "customers": c[["customer_id", "customer_name", "email", "state", "region", "created_at"]],
+        "products": pr[["product_id", "product_name", "category", "unit_price"]],
+        "orders": vendas,
+        "order_items": linhas,
+        "payments": p.reset_index(),
+        "deliveries": entrega,
+    }
     with TemporaryDirectory() as tmp, banco_temporario() as dsn:
         for nome, df in tabelas.items():
             df.to_csv(Path(tmp) / (nome + ".csv"), index=False)
@@ -140,12 +130,10 @@ def executar(arquivo):
         )
         with (
             patch.object(etl, "DATA_RAW_DIR", Path(tmp)),
-            patch.dict(
-                os.environ, {"DATABASE_URL": uri.render_as_string(hide_password=False)}
-            ),
+            patch.dict(os.environ, {"DATABASE_URL": uri.render_as_string(hide_password=False)}),
+            redirect_stdout(sys.stderr),
         ):
-            with redirect_stdout(sys.stderr):
-                etl.run()
+            etl.run()
         with psycopg.connect(dsn) as conn:
             pedidos, bruto = conn.execute(
                 "SELECT count(*), sum(round(total_amount::numeric,2)) FROM gold.fact_orders"
@@ -153,9 +141,7 @@ def executar(arquivo):
             total_itens, valor = conn.execute(
                 "SELECT count(*), sum(round(line_amount::numeric,2)) FROM gold.fact_order_items"
             ).fetchone()
-            falhas = conn.execute(
-                "SELECT count(*) FROM audit.data_quality_issues"
-            ).fetchone()[0]
+            falhas = conn.execute("SELECT count(*) FROM audit.data_quality_issues").fetchone()[0]
             assert (
                 pedidos == len(o)
                 and total_itens == len(itens)
@@ -163,15 +149,15 @@ def executar(arquivo):
                 and valor == mercadoria
                 and falhas == 0
             )
-    return dict(
-        sha256=SHA,
-        pedidos_entregues=pedidos,
-        itens=total_itens,
-        parcelas_ou_metodos=len(pagamentos),
-        pagamentos_brl=str(bruto),
-        mercadorias_brl=str(valor),
-        ocorrencias_de_qualidade=falhas,
-    )
+    return {
+        "sha256": SHA,
+        "pedidos_entregues": pedidos,
+        "itens": total_itens,
+        "parcelas_ou_metodos": len(pagamentos),
+        "pagamentos_brl": str(bruto),
+        "mercadorias_brl": str(valor),
+        "ocorrencias_de_qualidade": falhas,
+    }
 
 
 if __name__ == "__main__":
