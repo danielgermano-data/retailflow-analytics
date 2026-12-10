@@ -2,6 +2,19 @@
 
 Pipeline de Engenharia de Dados para varejo/e-commerce com Python, PostgreSQL, Docker, camadas Bronze/Silver/Gold, qualidade de dados, SQL analitico, dbt, Airflow e CI.
 
+## Teste com dados públicos
+
+O pipeline carregou **1.341 pedidos entregues e 1.528 itens** da base pública da Olist no PostgreSQL. As tabelas Gold reconciliaram **R$ 178.664,52 em mercadorias** e **R$ 207.716,80 em pagamentos**, conferidos separadamente com os CSVs de origem. [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
+
+O recorte considera compras de 1º a 7 de janeiro de 2018 com status final de entrega. Os 1.404 registros de pagamento foram agrupados por pedido. O preço de venda vem da linha de item. O total de pagamentos pode incluir frete. Nomes e e-mails dos clientes recebem marcadores técnicos para satisfazer o esquema. A data de cadastro e a região foram deixadas vazias. A execução percorreu Bronze, Silver, Gold e auditoria. [Resultado da execução](validacao/resultado.json) · [Verificação no GitHub Actions](https://github.com/danielgermano-data/retailflow-analytics/actions/workflows/dados-publicos.yml)
+
+<details>
+<summary>Reproduzir com Python 3.12</summary>
+
+Instale as dependências com `python -m pip install "pandas<3" SQLAlchemy "psycopg[binary]" python-dotenv`. Baixe o [arquivo de entrada](https://www.kaggle.com/api/v1/datasets/download/olistbr/brazilian-ecommerce) como `olist.zip`. Defina `POSTGRES_ADMIN_DSN` com a conexão de uma instância de teste do PostgreSQL em que seu usuário possa criar bancos temporários. Na raiz do repositório, execute `python validacao/executar.py olist.zip`.
+
+</details>
+
 ## Visao Geral
 
 O **RetailFlow Analytics** simula uma empresa de varejo que precisa transformar dados operacionais de clientes, produtos, pedidos, pagamentos e entregas em informacoes confiaveis para analise de negocio.
